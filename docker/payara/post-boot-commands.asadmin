@@ -1,0 +1,2 @@
+create-jdbc-connection-pool --datasourceclassname com.mysql.cj.jdbc.MysqlDataSource --restype javax.sql.DataSource --property user=${ENV=DB_USER}:password=${ENV=DB_PASSWORD}:serverName=${ENV=DB_HOST}:port=${ENV=DB_PORT}:databaseName=${ENV=DB_NAME}:useSSL=false:allowPublicKeyRetrieval=true:serverTimezone=UTC PannesPool
+create-jdbc-resource --connectionpoolid PannesPool jdbc/PannesDS

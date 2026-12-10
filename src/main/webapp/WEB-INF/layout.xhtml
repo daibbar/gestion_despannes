@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="jakarta.faces.passthrough">
+<h:head>
+    <title><ui:insert name="title">Gestion des pannes</ui:insert> · Parc informatique</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <h:outputStylesheet library="css" name="workspace.css" />
+    <h:outputScript library="js" name="workspace.js" />
+</h:head>
+<h:body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="app-frame">
+        <aside class="sidebar">
+            <h:link outcome="/index" styleClass="brand">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span><strong>Parc informatique</strong><small>ENSA Khouribga</small></span>
+            </h:link>
+            <nav aria-label="Navigation principale">
+                <div class="nav-group">
+                    <p>Suivi</p>
+                    <h:link outcome="/index" styleClass="#{view.viewId eq '/index.xhtml' ? 'active' : ''}"
+                            p:aria-current="#{view.viewId eq '/index.xhtml' ? 'page' : null}">
+                        <span class="nav-mark nav-overview" aria-hidden="true"></span>Tableau de bord
+                    </h:link>
+                    <h:link outcome="/pannes" styleClass="#{view.viewId eq '/pannes.xhtml' ? 'active' : ''}"
+                            p:aria-current="#{view.viewId eq '/pannes.xhtml' ? 'page' : null}">
+                        <span class="nav-mark nav-ticket" aria-hidden="true"></span>Pannes
+                    </h:link>
+                </div>
+                <div class="nav-group">
+                    <p>Parc</p>
+                    <h:link outcome="/materiels" styleClass="#{view.viewId eq '/materiels.xhtml' ? 'active' : ''}"
+                            p:aria-current="#{view.viewId eq '/materiels.xhtml' ? 'page' : null}">
+                        <span class="nav-mark nav-monitor" aria-hidden="true"></span>Matériels
+                    </h:link>
+                    <h:link outcome="/sites" styleClass="#{view.viewId eq '/sites.xhtml' ? 'active' : ''}"
+                            p:aria-current="#{view.viewId eq '/sites.xhtml' ? 'page' : null}">
+                        <span class="nav-mark nav-site" aria-hidden="true"></span>Sites
+                    </h:link>
+                    <h:link outcome="/utilisateurs" styleClass="#{view.viewId eq '/utilisateurs.xhtml' ? 'active' : ''}"
+                            p:aria-current="#{view.viewId eq '/utilisateurs.xhtml' ? 'page' : null}">
+                        <span class="nav-mark nav-person" aria-hidden="true"></span>Utilisateurs
+                    </h:link>
+                    <h:link outcome="/techniciens" styleClass="#{view.viewId eq '/techniciens.xhtml' ? 'active' : ''}"
+                            p:aria-current="#{view.viewId eq '/techniciens.xhtml' ? 'page' : null}">
+                        <span class="nav-mark nav-tools" aria-hidden="true"></span>Techniciens
+                    </h:link>
+                </div>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="masthead">
+                <div class="masthead-inner">
+                    <span>Parc informatique <span class="crumb-divider" aria-hidden="true">/</span>
+                        <strong><ui:insert name="title">Tableau de bord</ui:insert></strong>
+                    </span>
+                    <h:link outcome="/pannes" value="+ Déclarer une panne" styleClass="button masthead-action"
+                            rendered="#{view.viewId ne '/pannes.xhtml'}" />
+                </div>
+            </header>
+            <main id="contenu" class="shell" tabindex="-1">
+                <ui:insert name="content" />
+            </main>
+        </div>
+    </div>
+</h:body>
+</html>

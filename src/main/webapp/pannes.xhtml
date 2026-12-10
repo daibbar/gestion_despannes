@@ -1,0 +1,149 @@
+<ui:composition template="/WEB-INF/layout.xhtml"
+                xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough">
+    <ui:define name="title">Pannes</ui:define>
+    <ui:define name="content">
+        <header class="page-heading">
+            <h1>Pannes</h1>
+            <p>Déclarez un incident et suivez son traitement jusqu’à la clôture.</p>
+        </header>
+        <h:panelGroup id="feedback" layout="block" p:aria-live="polite">
+            <h:messages globalOnly="true" infoClass="message success" errorClass="message error" styleClass="messages" />
+        </h:panelGroup>
+        <h:form id="editor" styleClass="card editor">
+            <h2><h:outputText value="#{empty panneView.id ? 'Déclarer une panne' : 'Modifier la panne'}" /></h2>
+                <h:panelGroup rendered="#{empty panneView.id}" layout="block" styleClass="help">
+                    La date et l’heure courantes seront utilisées si le champ est vide.
+                </h:panelGroup>
+                <h:panelGroup rendered="#{empty panneView.materiels or empty panneView.techniciens}"
+                              layout="block" styleClass="help">
+                    Ajoutez un <h:link outcome="/materiels" value="matériel" /> et un
+                    <h:link outcome="/techniciens" value="technicien" /> pour déclarer une panne.
+                </h:panelGroup>
+            <div class="fields incident-fields">
+                <div class="field">
+                    <h:outputLabel for="description" value="Description" />
+                    <h:inputTextarea id="description" value="#{panneView.description}" rows="4" required="true" requiredMessage="Champ obligatoire." />
+                    <h:message for="description" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="date" value="Date et heure" />
+                    <h:inputText id="date" value="#{panneView.date}" p:type="datetime-local" p:step="any" />
+                    <h:message for="date" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="materielId" value="Matériel" />
+                    <h:selectOneMenu id="materielId" value="#{panneView.materielId}" required="true"
+                                     requiredMessage="Sélection obligatoire." label="Matériel">
+                        <f:selectItem itemLabel="Choisir un matériel" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{panneView.materiels}" var="materiel"
+                                       itemValue="#{materiel.idMateriel}" itemLabel="#{materiel.type} · n° #{materiel.idMateriel}" />
+                    </h:selectOneMenu>
+                    <h:message for="materielId" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="technicienId" value="Technicien" />
+                    <h:selectOneMenu id="technicienId" value="#{panneView.technicienId}" required="true"
+                                     requiredMessage="Sélection obligatoire." label="Technicien">
+                        <f:selectItem itemLabel="Choisir un technicien" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{panneView.techniciens}" var="technicien"
+                                       itemValue="#{technicien.idTechnicien}" itemLabel="#{technicien.nom}" />
+                    </h:selectOneMenu>
+                    <h:message for="technicienId" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="priorite" value="Priorité" />
+                    <h:selectOneMenu id="priorite" value="#{panneView.priorite}" required="true"
+                                     requiredMessage="Sélection obligatoire." label="Priorité">
+                        <f:selectItem itemLabel="Choisir une priorité" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{panneView.priorites}" var="priorite"
+                                       itemValue="#{priorite}" itemLabel="#{priorite.label}" />
+                    </h:selectOneMenu>
+                    <h:message for="priorite" styleClass="field-error" />
+                </div>
+            </div>
+            <div class="form-actions">
+                <h:commandButton value="#{empty panneView.id ? 'Ajouter' : 'Enregistrer'}"
+                                 action="#{panneView.save}" styleClass="button primary">
+                    <f:ajax execute="@form" render=":editor :records :feedback" />
+                </h:commandButton>
+                <h:commandButton value="Annuler" action="#{panneView.cancel}" styleClass="button"
+                                 rendered="#{not empty panneView.id}">
+                    <f:ajax execute="@this" render=":editor :feedback" resetValues="true" />
+                </h:commandButton>
+            </div>
+        </h:form>
+
+        <h:form id="filter" styleClass="filter">
+            <h:outputLabel for="status" value="Filtrer par statut" />
+            <h:selectOneMenu id="status" value="#{panneView.statusFilter}">
+                <f:selectItem itemLabel="Tous les statuts" itemValue="#{null}" />
+                <f:selectItems value="#{panneView.statuts}" var="statut" itemValue="#{statut}" itemLabel="#{statut.label}" />
+                <f:ajax render=":records :feedback" />
+            </h:selectOneMenu>
+        </h:form>
+        <h:form id="records" styleClass="card table-card">
+            <h:commandScript name="editRecord" action="#{panneView.edit}"
+                             render=":editor :feedback" resetValues="true" onevent="window.parcEditorFocus" />
+            <h:commandScript name="deleteRecord" action="#{panneView.delete}"
+                             render=":editor :records :feedback" />
+            <h:commandScript name="advanceRecord" action="#{panneView.advance}" render=":records :feedback" />
+            <div class="section-heading">
+                <h2>Registre des pannes</h2>
+                <h:outputText styleClass="record-count" value="#{panneView.rows.size()} élément(s)" />
+            </div>
+            <h:panelGroup rendered="#{empty panneView.rows}" layout="block" styleClass="empty">Aucune panne pour ce filtre.</h:panelGroup>
+            <div class="table-wrap">
+                <h:dataTable styleClass="data-table pannes-table" value="#{panneView.rows}" var="row" rendered="#{not empty panneView.rows}">
+                    <h:column>
+                        <f:facet name="header">N°</f:facet>
+                        <h:outputText value="#{row.idPanne}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Description</f:facet>
+                        <h:outputText value="#{row.description}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Date</f:facet>
+                        <h:outputText styleClass="date-value" value="#{row.date}">
+                            <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm" />
+                        </h:outputText>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Matériel</f:facet>
+                        <h:outputText value="#{row.materiel.type} · n° #{row.materiel.idMateriel}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Technicien</f:facet>
+                        <h:outputText value="#{row.technicien.nom}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Priorité</f:facet>
+                        <h:outputText styleClass="priority priority-#{row.priorite}" value="#{row.priorite.label}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Statut</f:facet>
+                        <h:outputText styleClass="status status-#{row.statut}" value="#{row.statut.label}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <div class="row-actions">
+                            <h:panelGroup rendered="#{not empty row.statut.next}">
+                                <button type="button" class="button row-button transition"
+                                        onclick="advanceRecord({recordId: '#{row.idPanne}', target: '#{row.statut.next}'});">
+                                    <h:outputText value="#{row.statut.actionLabel}" />
+                                </button>
+                            </h:panelGroup>
+                            <button type="button" class="button row-button"
+                                    onclick="editRecord({recordId: '#{row.idPanne}'});">Modifier</button>
+                            <button type="button" class="button danger row-button"
+                                    onclick="if (window.confirm('Supprimer cet enregistrement ?')) deleteRecord({recordId: '#{row.idPanne}'});">
+                                Supprimer
+                            </button>
+                        </div>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

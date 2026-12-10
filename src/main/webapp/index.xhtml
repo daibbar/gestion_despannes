@@ -1,0 +1,79 @@
+<ui:composition template="/WEB-INF/layout.xhtml"
+                xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+    <ui:define name="title">Tableau de bord</ui:define>
+    <ui:define name="content">
+        <section class="hero" aria-labelledby="titre-bord">
+            <div class="hero-copy">
+                <p class="eyebrow">Tableau de bord</p>
+                <h1 id="titre-bord">Suivi des incidents</h1>
+                <p>Retrouvez les pannes en cours et les techniciens affectés.</p>
+                <h:link outcome="/pannes" value="Consulter les pannes →" styleClass="button hero-action" />
+            </div>
+            <div class="hero-status">
+                <h:panelGroup layout="block" styleClass="connection #{homeBean.databaseStatus eq 'Connectée' ? 'online' : 'offline'}">
+                    <span aria-hidden="true"></span>Base de données <strong>#{homeBean.databaseStatus}</strong>
+                </h:panelGroup>
+            </div>
+        </section>
+
+        <h:panelGroup layout="block" rendered="#{homeBean.databaseStatus eq 'Connectée'}">
+            <div class="metrics">
+                <div class="metric metric-declared">
+                    <span>Pannes déclarées</span>
+                    <strong>#{homeBean.declaredCount}</strong>
+                    <small>En attente de démarrage</small>
+                </div>
+                <div class="metric metric-active">
+                    <span>Pannes en cours</span>
+                    <strong>#{homeBean.activeCount}</strong>
+                    <small>En cours de traitement</small>
+                </div>
+                <div class="metric metric-critical">
+                    <span>Pannes critiques en cours</span>
+                    <strong>#{homeBean.criticalCount}</strong>
+                    <small>Priorité critique</small>
+                </div>
+                <div class="metric metric-closed">
+                    <span>Pannes clôturées</span>
+                    <strong>#{homeBean.closedCount}</strong>
+                    <small>Interventions terminées</small>
+                </div>
+            </div>
+
+            <section class="card dashboard" aria-labelledby="titre-pannes">
+                <div class="section-heading">
+                    <h2 id="titre-pannes">Pannes en cours</h2>
+                    <h:link outcome="/pannes" value="Voir toutes les pannes →" styleClass="text-link" />
+                </div>
+                <h:panelGroup rendered="#{empty homeBean.inProgress}" layout="block" styleClass="empty">
+                    Aucune panne en cours.
+                </h:panelGroup>
+                <div class="table-wrap">
+                    <h:dataTable value="#{homeBean.inProgress}" var="panne" rendered="#{not empty homeBean.inProgress}"
+                                 styleClass="data-table dashboard-table">
+                        <h:column>
+                            <f:facet name="header">Incident</f:facet>
+                            <h:outputText styleClass="cell-title" value="#{panne.description}" />
+                            <h:outputText styleClass="cell-meta" value="Panne n° #{panne.idPanne}" />
+                        </h:column>
+                        <h:column><f:facet name="header">Matériel</f:facet><h:outputText value="#{panne.materiel.type}" /></h:column>
+                        <h:column><f:facet name="header">Technicien</f:facet><h:outputText value="#{panne.technicien.nom}" /></h:column>
+                        <h:column>
+                            <f:facet name="header">Priorité</f:facet>
+                            <h:outputText styleClass="priority priority-#{panne.priorite}" value="#{panne.priorite.label}" />
+                        </h:column>
+                        <h:column>
+                            <f:facet name="header">Déclarée le</f:facet>
+                            <h:outputText styleClass="date-value" value="#{panne.date}">
+                                <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm" />
+                            </h:outputText>
+                        </h:column>
+                    </h:dataTable>
+                </div>
+            </section>
+        </h:panelGroup>
+        <h:panelGroup layout="block" styleClass="card empty" rendered="#{homeBean.databaseStatus ne 'Connectée'}">
+            Les incidents sont indisponibles tant que la connexion à la base de données est interrompue.
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

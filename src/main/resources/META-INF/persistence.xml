@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.1">
+    <persistence-unit name="PannesPU" transaction-type="JTA">
+        <jta-data-source>jdbc/PannesDS</jta-data-source>
+        <class>ma.ensakh.pannes.model.Site</class>
+        <class>ma.ensakh.pannes.model.Utilisateur</class>
+        <class>ma.ensakh.pannes.model.Materiel</class>
+        <class>ma.ensakh.pannes.model.Technicien</class>
+        <class>ma.ensakh.pannes.model.Panne</class>
+        <properties>
+            <property name="eclipselink.ddl-generation" value="create-or-extend-tables"/>
+            <property name="eclipselink.ddl-generation.output-mode" value="database"/>
+        </properties>
+    </persistence-unit>
+</persistence>

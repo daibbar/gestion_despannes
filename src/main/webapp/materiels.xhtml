@@ -1,0 +1,106 @@
+<ui:composition template="/WEB-INF/layout.xhtml"
+                xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough">
+    <ui:define name="title">Matériels</ui:define>
+    <ui:define name="content">
+        <header class="page-heading">
+            <h1>Matériels</h1>
+            <p>Suivez l’état du matériel et son affectation par site.</p>
+        </header>
+        <h:panelGroup id="feedback" layout="block" p:aria-live="polite">
+            <h:messages globalOnly="true" infoClass="message success" errorClass="message error" styleClass="messages" />
+        </h:panelGroup>
+        <h:form id="editor" styleClass="card editor">
+            <h2><h:outputText value="#{empty materielView.id ? 'Ajouter un matériel' : 'Modifier le matériel'}" /></h2>
+                <p class="help">Sélectionnez un utilisateur qui appartient au site du matériel.</p>
+            <div class="fields">
+                <div class="field">
+                    <h:outputLabel for="type" value="Type" />
+                    <h:inputText id="type" value="#{materielView.type}" required="true" requiredMessage="Champ obligatoire." />
+                    <h:message for="type" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="etat" value="État" />
+                    <h:inputText id="etat" value="#{materielView.etat}" required="true" requiredMessage="Champ obligatoire." />
+                    <h:message for="etat" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="siteId" value="Site" />
+                    <h:selectOneMenu id="siteId" value="#{materielView.siteId}" required="true"
+                                     requiredMessage="Sélection obligatoire." label="Site">
+                        <f:selectItem itemLabel="Choisir un site" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{materielView.sites}" var="site"
+                                       itemValue="#{site.idSite}" itemLabel="#{site.nom}" />
+                    </h:selectOneMenu>
+                    <h:message for="siteId" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="utilisateurId" value="Utilisateur affecté" />
+                    <h:selectOneMenu id="utilisateurId" value="#{materielView.utilisateurId}" required="true"
+                                     requiredMessage="Sélection obligatoire." label="Utilisateur affecté">
+                        <f:selectItem itemLabel="Choisir un utilisateur" itemValue="#{null}" noSelectionOption="true" />
+                        <f:selectItems value="#{materielView.utilisateurs}" var="utilisateur"
+                                       itemValue="#{utilisateur.idUtilisateur}" itemLabel="#{utilisateur.nom} · #{utilisateur.site.nom}" />
+                    </h:selectOneMenu>
+                    <h:message for="utilisateurId" styleClass="field-error" />
+                </div>
+            </div>
+            <div class="form-actions">
+                <h:commandButton value="#{empty materielView.id ? 'Ajouter' : 'Enregistrer'}"
+                                 action="#{materielView.save}" styleClass="button primary">
+                    <f:ajax execute="@form" render=":editor :records :feedback" />
+                </h:commandButton>
+                <h:commandButton value="Annuler" action="#{materielView.cancel}" styleClass="button"
+                                 rendered="#{not empty materielView.id}">
+                    <f:ajax execute="@this" render=":editor :feedback" resetValues="true" />
+                </h:commandButton>
+            </div>
+        </h:form>
+        <h:form id="records" styleClass="card table-card">
+            <h:commandScript name="editRecord" action="#{materielView.edit}"
+                             render=":editor :feedback" resetValues="true" onevent="window.parcEditorFocus" />
+            <h:commandScript name="deleteRecord" action="#{materielView.delete}"
+                             render=":editor :records :feedback" />
+            <div class="section-heading">
+                <h2>Inventaire du matériel</h2>
+                <h:outputText styleClass="record-count" value="#{materielView.rows.size()} élément(s)" />
+            </div>
+            <h:panelGroup rendered="#{empty materielView.rows}" layout="block" styleClass="empty">Aucun matériel enregistré.</h:panelGroup>
+            <div class="table-wrap">
+                <h:dataTable styleClass="data-table materiels-table" value="#{materielView.rows}" var="row" rendered="#{not empty materielView.rows}">
+                    <h:column>
+                        <f:facet name="header">N°</f:facet>
+                        <h:outputText value="#{row.idMateriel}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Type</f:facet>
+                        <h:outputText value="#{row.type}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">État</f:facet>
+                        <h:outputText value="#{row.etat}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Site</f:facet>
+                        <h:outputText value="#{row.site.nom}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Utilisateur</f:facet>
+                        <h:outputText value="#{row.utilisateur.nom}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <div class="row-actions">
+                            <button type="button" class="button row-button"
+                                    onclick="editRecord({recordId: '#{row.idMateriel}'});">Modifier</button>
+                            <button type="button" class="button danger row-button"
+                                    onclick="if (window.confirm('Supprimer cet enregistrement ?')) deleteRecord({recordId: '#{row.idMateriel}'});">
+                                Supprimer
+                            </button>
+                        </div>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

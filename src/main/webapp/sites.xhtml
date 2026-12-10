@@ -1,0 +1,77 @@
+<ui:composition template="/WEB-INF/layout.xhtml"
+                xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough">
+    <ui:define name="title">Sites</ui:define>
+    <ui:define name="content">
+        <header class="page-heading">
+            <h1>Sites</h1>
+            <p>Consultez les implantations où le parc est installé.</p>
+        </header>
+        <h:panelGroup id="feedback" layout="block" p:aria-live="polite">
+            <h:messages globalOnly="true" infoClass="message success" errorClass="message error" styleClass="messages" />
+        </h:panelGroup>
+        <h:form id="editor" styleClass="card editor">
+            <h2><h:outputText value="#{empty siteView.id ? 'Ajouter un site' : 'Modifier le site'}" /></h2>
+            <div class="fields">
+                <div class="field">
+                    <h:outputLabel for="nom" value="Nom" />
+                    <h:inputText id="nom" value="#{siteView.nom}" required="true" requiredMessage="Champ obligatoire." />
+                    <h:message for="nom" styleClass="field-error" />
+                </div>
+                <div class="field">
+                    <h:outputLabel for="localisation" value="Localisation" />
+                    <h:inputText id="localisation" value="#{siteView.localisation}" required="true" requiredMessage="Champ obligatoire." />
+                    <h:message for="localisation" styleClass="field-error" />
+                </div>
+            </div>
+            <div class="form-actions">
+                <h:commandButton value="#{empty siteView.id ? 'Ajouter' : 'Enregistrer'}"
+                                 action="#{siteView.save}" styleClass="button primary">
+                    <f:ajax execute="@form" render=":editor :records :feedback" />
+                </h:commandButton>
+                <h:commandButton value="Annuler" action="#{siteView.cancel}" styleClass="button"
+                                 rendered="#{not empty siteView.id}">
+                    <f:ajax execute="@this" render=":editor :feedback" resetValues="true" />
+                </h:commandButton>
+            </div>
+        </h:form>
+        <h:form id="records" styleClass="card table-card">
+            <h:commandScript name="editRecord" action="#{siteView.edit}"
+                             render=":editor :feedback" resetValues="true" onevent="window.parcEditorFocus" />
+            <h:commandScript name="deleteRecord" action="#{siteView.delete}"
+                             render=":editor :records :feedback" />
+            <div class="section-heading">
+                <h2>Sites enregistrés</h2>
+                <h:outputText styleClass="record-count" value="#{siteView.rows.size()} élément(s)" />
+            </div>
+            <h:panelGroup rendered="#{empty siteView.rows}" layout="block" styleClass="empty">Aucun site enregistré.</h:panelGroup>
+            <div class="table-wrap">
+                <h:dataTable styleClass="data-table sites-table" value="#{siteView.rows}" var="row" rendered="#{not empty siteView.rows}">
+                    <h:column>
+                        <f:facet name="header">N°</f:facet>
+                        <h:outputText value="#{row.idSite}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Nom</f:facet>
+                        <h:outputText value="#{row.nom}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Localisation</f:facet>
+                        <h:outputText value="#{row.localisation}" />
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Actions</f:facet>
+                        <div class="row-actions">
+                            <button type="button" class="button row-button"
+                                    onclick="editRecord({recordId: '#{row.idSite}'});">Modifier</button>
+                            <button type="button" class="button danger row-button"
+                                    onclick="if (window.confirm('Supprimer cet enregistrement ?')) deleteRecord({recordId: '#{row.idSite}'});">
+                                Supprimer
+                            </button>
+                        </div>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>
